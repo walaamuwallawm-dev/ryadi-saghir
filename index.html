@@ -64,7 +64,7 @@ canvas{width:100%;height:100%;display:block}
 <div id="hud">
   <div class="chip"><span id="hearts">❤❤❤</span></div>
   <div class="name" id="lvname">ريادي صغير، شخصية كبيرة</div>
-  <div class="chip"><span>⭐</span><span id="score">0</span></div>
+  <div class="chip"><span>🪙</span><span id="score">0</span></div>
 </div>
 <div id="stage">
   <canvas id="cv" width="960" height="528"></canvas>
@@ -92,11 +92,11 @@ var LV=[
   hearts:[[5,8],[7,8],[14,8],[20,8],[24,8],[36,8],[40,8],[10,6],[11,6],[23,6],[27,6],[38,6],[17,7],[33,7],[28,8],[45,8]],
   enemies:[8,13,25,37,41],
   foes:['الخوف','الكسل','اليأس','التردد'],
-  deeds:['الثقة','الصبر','المحاولة','التحدي','مساعدة الآخرين'],
+  deeds:['الفكرة','الإبداع','التخطيط','الصبر','المحاولة','التحدي','الإصرار','التعاون','الأمانة','الصدق','تنظيم الوقت','الشجاعة','الابتكار','حل المشكلات','التعلّم من الخطأ','مساعدة الآخرين'],
   quiz:[
-   {s:'الريادي طالب لديه فكرة جميلة، لكنه متردد في أن يجرّبها. ماذا يفعل؟',o:['يتركها ولا يجرّبها أبداً','يثق بنفسه ويبدأ بخطوة صغيرة','ينتظر حتى يفعلها غيره'],a:1,t:'الريادي يثق بنفسه ويبدأ بخطوة صغيرة، فالفكرة لا تكبر إلا إذا بدأنا بها.'},
-   {s:'صنعت بطاقة تهنئة لتبيعها في معرض المدرسة، لكنها لم تُبَع في اليوم الأول. ماذا تفعل؟',o:['أتوقف وأقول: لا فائدة','أصبر وأحاول وأحسّن بطاقتي','أغضب من زملائي'],a:1,t:'الصبر والمحاولة من جديد يجعلان الريادي يتحسّن ويقترب من النجاح.'},
-   {s:'يريد فريقك تنظيم سوق صغير في المدرسة، وزميلك لا يعرف ماذا يفعل. ماذا تفعل؟',o:['أتركه وحده','أساعده وأتعاون معه','أضحك منه'],a:1,t:'الريادي يتعاون ويساعد الآخرين، فالفريق المتعاون يصنع مشروعاً أنجح.'}
+   {k:'f',name:'الثقة في النفس',t:'خلق الله فينا الثقة بأنفسنا. حين تثق بنفسك وتؤمن أنك تستطيع، تبدأ بأفكارك وتنجح فيها.'},
+   {k:'f',name:'الصلاة',t:'الصلاة صلة بيننا وبين الله، تمنحنا الطمأنينة والنظام والقوة، وتساعد الريادي أن يبدأ عمله بقلب هادئ.'},
+   {k:'q',s:'الريادي طالب لديه فكرة جميلة، لكنه متردد في أن يجرّبها. ماذا يفعل؟',o:['يتركها ولا يجرّبها أبداً','يثق بنفسه ويبدأ بخطوة صغيرة','ينتظر حتى يفعلها غيره'],a:1,t:'الريادي يثق بنفسه ويبدأ بخطوة صغيرة، فالفكرة لا تكبر إلا إذا بدأنا بها.'}
   ]}
 ];
 
@@ -122,7 +122,7 @@ function build(i){
   var hearts=d.hearts.map(function(h,k){return {x:h[0]*T+T/2,y:h[1]*T+T/2,got:false,ph:k}});
   var en=[];
   d.enemies.forEach(function(c,k){if(g[9][c]===1&&g[8][c]===0){en.push({x:c*T+6,y:9*T-34,w:38,h:34,vx:(k%2?1:-1)*0.9,alive:true,label:d.foes[k%d.foes.length],sq:0})}});
-  return {d:d,cols:cols,g:g,hearts:hearts,en:en,pops:[],qdone:0,hc:0,flag:(cols-4)*T,cam:0,qseq:d.quiz.slice()};
+  return {d:d,cols:cols,g:g,hearts:hearts,en:en,pops:[],qdone:0,hc:0,flag:(cols-4)*T,cam:0,mush:[],done:[false,false,false],chk:{x:2*T,y:8*T-6},qseq:d.quiz.slice()};
 }
 var GROW=[1,1.25,1.5,1.8];
 function newPlayer(){var g=GROW[Math.min(st.total,3)];return {x:2*T,y:8*T-6,w:32,h:44,vx:0,vy:0,on:false,face:1,coy:0,jb:0,inv:0,anim:0,sc:g,tsc:g}}
@@ -130,18 +130,29 @@ function startLevel(i,keepScore){
   st.lv=i;G=build(i);P=newPlayer();st.lives=3;st.lvScore0=st.score;st.lvCorrect0=st.correct;
   $('lvname').textContent=G.d.name;updHud();st.mode='play';ov.hidden=true;frame=0;
 }
-function updHud(){var s='';for(var i=0;i<3;i++)s+=(i<st.lives?'❤':'♡');$('hearts').textContent=s;$('score').textContent=st.score}
+function updHud(){var s='';for(var i=0;i<3;i++)s+=(i<st.lives?'❤':'♡');$('hearts').textContent=s;$('score').textContent=G?G.hearts.filter(function(h){return h.got}).length:0}
 
 /* ---------- overlays ---------- */
 function show(html){ov.innerHTML='<div class="card">'+html+'</div>';ov.hidden=false}
 function menu(){
   st.mode='menu';
-  show('<h1>ريادي صغير، شخصية كبيرة</h1><p class="sub">مغامرة في عالم الريادة وبناء الشخصية. اجمع العملات الذهبية: الثقة والصبر والمحاولة والتحدي ومساعدة الآخرين، اقفز فوق الخوف والكسل واليأس، واضرب صناديق ؟ لتختار تصرّف الريادي الصحيح.</p>'+
+  show('<h1>ريادي صغير، شخصية كبيرة</h1><p class="sub">مغامرة في عالم الريادة وبناء الشخصية. اجمع العملات الذهبية، على كل عملة صفة من صفات الريادي، اقفز فوق الخوف والكسل واليأس، واضرب صناديق ؟ لتخرج لك فطرة، التقطها لتكبر شخصيتك، وأجب عن السؤال الأخير.</p>'+
     '<button class="btn" id="go">ابدأ</button>');
   var go=$('go');go.onclick=function(){st.score=0;st.correct=0;st.total=0;startLevel(0);sJump()};
 }
-function ask(){
-  var q=G.qseq.shift()||G.d.quiz[0];st.mode='quiz';
+function grow(){st.total++;P.tsc=GROW[Math.min(st.total,3)];st.score+=50;if(st.lives<3)st.lives++;updHud()}
+function cont(extra){
+  var nb=document.createElement('button');nb.className='btn';nb.textContent='متابعة';
+  nb.onclick=function(){ov.hidden=true;st.mode='play';P.inv=60;pop(P.x+P.w/2,P.y-80*P.tsc,st.total>=3?'صرت كبيراً!':'كبرت قليلاً!','#fff6c9')};
+  extra.appendChild(nb);nb.focus();
+}
+function ask(n,br,bc){
+  var q=G.d.quiz[n]||G.d.quiz[0];st.mode='quiz';
+  if(q.k==='f'){
+    sCoin();ov.hidden=true;st.mode='play';
+    G.mush.push({n:n,name:q.name,x:bc*T+6,y:br*T,w:36,h:34,vx:.9,vy:0,on:false,rise:(T+2)/2,live:true});
+    return;
+  }
   var idx=[0,1,2].sort(function(){return Math.random()-.5});
   var h='<h2>'+q.s+'</h2><div class="opts">'+idx.map(function(i){return '<button class="opt" data-i="'+i+'">'+q.o[i]+'</button>'}).join('')+'</div><div id="fbx"></div>';
   show(h);
@@ -152,29 +163,33 @@ function ask(){
       b.classList.add('bad');b.disabled=true;sBad();
       $('fbx').innerHTML='<div class="fb bad">ليست صحيحة، فكّر وحاول مرة أخرى.</div>';return;
     }
-    done=true;st.total++;P.tsc=GROW[Math.min(st.total,3)];st.correct++;st.score+=50;if(st.lives<3)st.lives++;sGood();updHud();
+    done=true;st.correct++;G.done[n]=true;sGood();grow();
     b.classList.add('ok');
     Array.prototype.forEach.call(ov.querySelectorAll('.opt'),function(o){o.disabled=true});
     $('fbx').innerHTML='<div class="fb ok">أحسنت! '+q.t+'</div>';
-    var nb=document.createElement('button');nb.className='btn';nb.textContent='متابعة';
-    nb.onclick=function(){ov.hidden=true;st.mode='play';P.inv=60;pop(P.x+P.w/2,P.y-80*P.tsc,st.total>=3?'صرت كبيراً!':'كبرت قليلاً!','#fff6c9')};
-    $('fbx').appendChild(nb);nb.focus();
+    cont($('fbx'));
   };
+}
+function respawn(){
+  P=newPlayer();var c=G.chk;P.x=c.x;P.y=c.y;P.inv=100;
+  G.cam=Math.max(0,Math.min(G.cols*T-W,P.x-W*.38));
 }
 function retry(){
   st.mode='over';sBad();
-  show('<h2>حاول مرة أخرى</h2><p class="sub">يجب أن تحل أسئلة الصناديق الثلاثة (؟) قبل أن تصل إلى العلم. سنعيدك إلى ما قبل الصندوق الذي لم تحله.</p><button class="btn" id="rt2">حاول مرة أخرى</button>');
+  show('<h2>حاول مرة أخرى</h2><p class="sub">يجب أن تضرب الصناديق الثلاثة (؟) قبل أن تصل إلى العلم. سنعيدك إلى ما قبل الصندوق الذي لم تضربه.</p><button class="btn" id="rt2">حاول مرة أخرى</button>');
   $('rt2').onclick=function(){
     var col=-1;
-    G.d.qs.slice().sort(function(a,b){return a[0]-b[0]}).some(function(q){if(G.g[q[1]][q[0]]===2){col=q[0];return true}});
+    G.d.qs.forEach(function(q,i){if(col<0&&!G.done[i])col=q[0]});
     if(col<0)col=Math.floor(G.flag/T)-8;
+    G.mush.forEach(function(m){if(m.live){var q=G.d.qs[m.n];m.x=q[0]*T+6;m.y=q[1]*T-m.h;m.vx=.9;m.vy=0;m.rise=0}});
     P.x=Math.max(2,col-4)*T;P.y=8*T-6;P.vx=0;P.vy=0;P.inv=60;G.cam=Math.max(0,P.x-W*.38);
     ov.hidden=true;st.mode='play';
   };
 }
 function gameOver(){
-  st.mode='over';show('<h2>انتهت القلوب!</h2><p class="sub">لا بأس، كل محاولة تعلّمنا شيئاً جديداً. جرّب العالم من جديد.</p><button class="btn" id="rt">حاول مرة ثانية</button>');
-  $('rt').onclick=function(){st.score=st.lvScore0;st.correct=st.lvCorrect0;startLevel(st.lv)};
+  st.mode='over';show('<h2>انتهت القلوب!</h2><p class="sub">لا بأس، سنكمل من المكان الذي وصلت إليه. عملاتك محفوظة.</p><button class="btn" id="rt">أكمل</button>');
+  $('rt').onclick=function(){st.lives=3;respawn();updHud();ov.hidden=true;st.mode='play'};
+  $('rt').focus();
 }
 function levelDone(){
   st.mode='lvdone';sGood();
@@ -190,6 +205,7 @@ function finish(){
   st.mode='end';sGood();
   show('<div class="stars">★★★</div><h1>أحسنت!</h1><h2>وصلت لنهاية رحلة الريادة!</h2>'+
     '<p>الريادي يثق بنفسه، ويصبر، ويحاول من جديد، ويواجه التحدي، ويساعد الآخرين، وبهذه الصفات تكبر شخصيته وتكبر أفكاره.</p>'+
+    '<p>🪙 عدد العملات التي جمعتها: <b>'+G.hearts.filter(function(h){return h.got}).length+'</b> من <b>'+G.hearts.length+'</b></p>'+
     '<p class="sub">ريادي صغير اليوم، وصاحب أثر كبير غداً.</p>'+
     '<p><b>فكّر الآن: ما فكرتك الريادية التي تريد أن تبدأ بها أيها الريادي الصغير؟</b></p>'+
     '<textarea id="idea" dir="rtl" placeholder="اكتب فكرتك هنا..." maxlength="400"></textarea>'+
@@ -211,7 +227,7 @@ function moveY(o){
   for(var r=r0;r<=r1;r++)for(var c=c0;c<=c1;c++){
     var t=solid(c,r);if(!t)continue;
     if(o.vy>0){o.y=r*T-o.h;o.on=true;o.vy=0;return}
-    else if(o.vy<0){o.y=(r+1)*T;o.vy=0;if(t===2){G.g[r][c]=3;G.qdone++;G.pops.push({x:c*T+T/2,y:r*T,t:30,txt:'؟',c:'#fff'});sCoin();ask()}return}
+    else if(o.vy<0){o.y=(r+1)*T;o.vy=0;if(t===2){G.g[r][c]=3;G.qdone++;G.pops.push({x:c*T+T/2,y:r*T,t:30,txt:'؟',c:'#fff'});sCoin();ask(G.d.qs.findIndex(function(q){return q[0]===c&&q[1]===r}),r,c)}return}
   }
 }
 function hurt(){
@@ -222,11 +238,18 @@ function hurt(){
 function fell(){
   st.lives--;sHurt();updHud();
   if(st.lives<=0){gameOver();return}
-  var inv=100;P=newPlayer();P.inv=inv;G.cam=0;
+  respawn();
 }
 function pop(x,y,txt,col){G.pops.push({x:x,y:y,t:60,txt:txt,c:col||'#fff'})}
 
 function update(){
+  if(st.mode==='raise'){
+    frame++;G.rz++;P.vx=0;P.vy+=.62;moveY(P);if(G.rz%12===0&&G.rz<130)beep(500+G.rz*4,.06,'triangle',.04);
+    var tc=P.x-W*.55;G.cam+=(tc-G.cam)*.12;G.cam=Math.max(0,Math.min(G.cols*T-W,G.cam));
+    if(G.rz===130)sGood();
+    if(G.rz>200)levelDone();
+    return;
+  }
   if(st.mode!=='play')return;
   frame++;
   var L=keys.l||keys.a,Rr=keys.r||keys.d,J=keys.j;
@@ -240,10 +263,28 @@ function update(){
   if(!J&&P.vy<-4.5)P.vy=-4.5;
   P.vy+=.62;if(P.vy>14)P.vy=14;
   moveX(P);moveY(P);
+  if(P.on){var cc0=Math.floor(P.x/T),cc1=Math.floor((P.x+P.w-1)/T),rr0=Math.floor((P.y+P.h)/T);
+    if(solid(cc0-1,rr0)===1&&solid(cc0,rr0)===1&&solid(cc1,rr0)===1&&solid(cc1+1,rr0)===1&&P.x>G.chk.x-4*T&&!G.en.some(function(e){return e.alive&&Math.abs(e.x-P.x)<90}))G.chk={x:P.x,y:P.y}}
   if(P.inv>0)P.inv--;
   if(P.sc<P.tsc){P.sc=Math.min(P.tsc,P.sc+.006)}
   P.anim+=Math.abs(P.vx)*.08;
   if(P.y>H+60){fell();return}
+  /* mushrooms */
+  G.mush.forEach(function(m){
+    if(!m.live)return;
+    if(m.rise>0){m.y-=2;m.rise--;return}
+    m.vy+=.5;if(m.vy>10)m.vy=10;
+    m.vx=m.vx>0?.9:-.9;
+    if(moveX(m))m.vx=-m.vx;
+    var nc=Math.floor((m.x+(m.vx>0?m.w+3:-3))/T);
+    if(m.on&&m.y+m.h>=9*T-2&&!solid(nc,9))m.vx=-m.vx;
+    moveY(m);
+    if(m.y>H+60){var q=G.d.qs[m.n];m.x=q[0]*T+6;m.y=q[1]*T-m.h;m.vy=0}
+    if(P.x<m.x+m.w&&P.x+P.w>m.x&&P.y<m.y+m.h&&P.y+P.h>m.y){
+      m.live=false;G.done[m.n]=true;sGood();grow();
+      pop(P.x+P.w/2,P.y-70*P.tsc,'فطرة '+m.name+'! كبرت','#fff6c9');
+    }
+  });
   /* hearts */
   G.hearts.forEach(function(h){
     if(h.got)return;
@@ -267,7 +308,7 @@ function update(){
   G.pops.forEach(function(p){p.t--;p.y-=.7});
   G.pops=G.pops.filter(function(p){return p.t>0});
   /* flag */
-  if(P.x+P.w>G.flag&&st.mode==='play'){if(st.total>=3){levelDone()}else{retry()}return}
+  if(P.x+P.w>G.flag&&st.mode==='play'){if(st.total>=3){st.mode='raise';G.rz=0;P.x=G.flag-P.w-6;P.vx=0;P.face=1;P.inv=0}else{retry()}return}
   /* camera */
   var tcam=P.x-W*.38;G.cam+=(tcam-G.cam)*.12;
   G.cam=Math.max(0,Math.min(G.cols*T-W,G.cam));
@@ -313,6 +354,19 @@ function drawTiles(){
     }
   }
 }
+function drawMush(){
+  G.mush.forEach(function(m){
+    if(!m.live)return;var x=m.x-G.cam;if(x<-60||x>W+60)return;
+    var y=m.y;
+    cx.fillStyle='#f6e7c8';rr(x+8,y+16,m.w-16,m.h-16,6);cx.fill();
+    cx.fillStyle='#e0432e';cx.beginPath();cx.arc(x+m.w/2,y+18,m.w/2+2,Math.PI,0);cx.lineTo(x+m.w+2,y+20);cx.lineTo(x-2,y+20);cx.fill();
+    cx.fillStyle='#fff';cx.beginPath();cx.arc(x+9,y+10,4.5,0,7);cx.arc(x+m.w-9,y+10,4.5,0,7);cx.arc(x+m.w/2,y+4,4,0,7);cx.fill();
+    cx.fillStyle='#1e1433';cx.beginPath();cx.arc(x+14,y+25,2.3,0,7);cx.arc(x+m.w-14,y+25,2.3,0,7);cx.fill();
+    cx.font='800 14px Tajawal,system-ui';cx.textAlign='center';cx.textBaseline='alphabetic';
+    var tw=cx.measureText(m.name).width+12;cx.fillStyle='rgba(20,36,66,.85)';rr(x+m.w/2-tw/2,y-26,tw,19,9);cx.fill();
+    cx.fillStyle='#fff6c9';cx.fillText(m.name,x+m.w/2,y-12);
+  });
+}
 function drawHearts(){
   G.hearts.forEach(function(h){
     if(h.got)return;var x=h.x-G.cam,y=h.y+Math.sin(frame*.07+h.ph)*4;
@@ -346,9 +400,9 @@ function drawFlag(){
   var gy=9*T;
   cx.fillStyle='#e8e8ef';cx.fillRect(x+20,gy-190,6,190);
   cx.fillStyle='#ffc83d';cx.beginPath();cx.arc(x+23,gy-194,8,0,7);cx.fill();
-  var w=Math.sin(frame*.1)*5;
-  cx.fillStyle='#ff6b5b';cx.beginPath();cx.moveTo(x+26,gy-184);cx.lineTo(x+86,gy-166+w);cx.lineTo(x+26,gy-146);cx.fill();
-  cx.fillStyle='#fff';cx.font='800 18px Tajawal,system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('★',x+48,gy-166+w/2);
+  var w=Math.sin(frame*.1)*5,pr=Math.min(1,(G.rz||0)/130);pr=1-(1-pr)*(1-pr);var off=(1-pr)*126;
+  cx.fillStyle='#ff6b5b';cx.beginPath();cx.moveTo(x+26,gy-188+off);cx.lineTo(x+118,gy-184+w+off);cx.lineTo(x+118,gy-146+w+off);cx.lineTo(x+26,gy-148+off);cx.closePath();cx.fill();
+  cx.fillStyle='#fff';cx.font='800 21px Tajawal,system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('الريادة',x+72,gy-167+w/2+off);
 }
 function drawPlayer(){
   var x=P.x-G.cam,y=P.y;
@@ -384,7 +438,7 @@ function drawPops(){
 function draw(){
   cx.clearRect(0,0,W,H);drawBG();
   if(!G)return;
-  drawTiles();drawFlag();drawHearts();drawEnemies();drawPlayer();drawPops();
+  drawMush();drawTiles();drawFlag();drawHearts();drawEnemies();drawPlayer();drawPops();
   /* progress bar */
   var pr=Math.min(1,P.x/G.flag);cx.fillStyle='rgba(20,36,66,.45)';rr(20,14,200,8,4);cx.fill();cx.fillStyle='#ffc83d';rr(20,14,Math.max(8,200*pr),8,4);cx.fill();
 }
@@ -408,7 +462,7 @@ function bind(id,k){var b=$(id);
 bind('bl','l');bind('br','r');bind('bj','j');
 
 menu();draw();requestAnimationFrame(loop);
-window.__nz={st:st,get G(){return G},get P(){return P},startLevel:startLevel,finish:finish};
+window.__nz={st:st,get G(){return G},get P(){return P},startLevel:startLevel,finish:finish,fell:fell,respawn:respawn,ask:ask};
 })();
 </script>
 </body>
